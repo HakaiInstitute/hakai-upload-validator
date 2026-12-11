@@ -1460,6 +1460,23 @@ const definitions = {
     },
   },
 
+  // Processed like NITRATES in the database (form section 'Biotoxins',
+  // sample.type 'biotoxins'). eims.biotoxins_results has no analyte columns
+  // yet; add them here (with _flag columns) when they're added there.
+  BIOTOXINS: {
+    ...defaultHeaders,
+    ...{
+      _output: "Biotoxins",
+      filter_type: {
+        output: "Filter_Type",
+      },
+      volume: {
+        output: "_1__Volume",
+        matches: ["Volume (ml)", "volume_ml", "volume filtered"],
+      },
+    },
+  },
+
   POMS: {
     ...defaultFilters,
     ...{
