@@ -128,4 +128,43 @@ describe("processWorkBookAndValidate", () => {
       });
     });
   });
+
+  // Sample types added to the database's sampling data form; the _output key
+  // must match the form section the database reads (site->'<Key>')
+  [{ dataType: "Biotoxins", output: "Biotoxins" }].forEach(
+    ({ dataType, output }) => {
+      it(`should accept a ${dataType} workbook and output its rows under ${
+        output
+      }`, () => {
+        const workbook = chlorophyllWorkbook();
+        workbook[0].data[1] = ["Data Type", dataType];
+        workbook[1].data = [
+          [
+            "Hakai ID",
+            "Date",
+            "Site ID",
+            "Sampling Bout",
+            "Volume (ml)",
+            "Filter Type",
+          ],
+          ["BIO1", "2020-06-01", "QU39", 1, 50, "GF/F"],
+        ];
+        const { metadataErrorLog, submissions } = processWorkBookAndValidate(
+          workbook,
+          "someone@example.org",
+          "test.xlsx",
+          false,
+        );
+        expect(metadataErrorLog).to.be.empty;
+        const [submission] = submissions;
+        expect(submission.hasValidationErrors).to.equal(false);
+        expect(submission.debugObj.fieldsNotMapped).to.deep.equal([]);
+        expect(submission.results.inputs[0][output]).to.deep.include({
+          _1__Sample_ID: "BIO1",
+          _1__Volume: 50,
+          Filter_Type: "GF/F",
+        });
+      });
+    },
+  );
 });
